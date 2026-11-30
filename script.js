@@ -181,11 +181,11 @@ function loadWishes() {
 }
 
 
-// Kirim ucapan
+
+// KIRIM UCAPAN
 if (wishForm && wishName && wishMessage && wishButton) {
 
-    wishForm.addEventListener("submit", async function(e) {
-
+    wishForm.addEventListener("submit", function(e) {
         e.preventDefault();
 
         const name = wishName.value.trim();
@@ -194,54 +194,53 @@ if (wishForm && wishName && wishMessage && wishButton) {
         if (!name || !message) return;
 
         if (name.length > 60 || message.length > 500) {
-            if (wishStatus) {
-                wishStatus.textContent = "Ucapan terlalu panjang.";
-            }
+            wishStatus.textContent = "Ucapan terlalu panjang.";
             return;
         }
 
         wishButton.disabled = true;
+        wishStatus.textContent = "Mengirim ucapan...";
 
-        if (wishStatus) {
-            wishStatus.textContent = "Mengirim ucapan...";
+        // Buat iframe tersembunyi
+        let iframe = document.getElementById("wishFrame");
+
+        if (!iframe) {
+            iframe = document.createElement("iframe");
+            iframe.name = "wishFrame";
+            iframe.id = "wishFrame";
+            iframe.style.display = "none";
+            document.body.appendChild(iframe);
         }
 
-        try {
+        // Buat form pengiriman
+        const sendForm = document.createElement("form");
+        sendForm.method = "POST";
+        sendForm.action = GOOGLE_SCRIPT_URL;
+        sendForm.target = "wishFrame";
 
-            const formData = new URLSearchParams();
-            formData.append("name", name);
-            formData.append("message", message);
+        const nameInput = document.createElement("input");
+        nameInput.name = "name";
+        nameInput.value = name;
 
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                body: formData
-            });
+        const messageInput = document.createElement("input");
+        messageInput.name = "message";
+        messageInput.value = message;
 
-            if (wishStatus) {
-                wishStatus.textContent =
-                    "Ucapan sedang diproses. Terima kasih!";
-            }
+        sendForm.append(nameInput, messageInput);
+        document.body.appendChild(sendForm);
 
-            wishForm.reset();
+        sendForm.submit();
+        sendForm.remove();
 
-            setTimeout(loadWishes, 2500);
+        wishForm.reset();
 
-        } catch (error) {
-
-            if (wishStatus) {
-                wishStatus.textContent =
-                    "Gagal mengirim. Silakan coba lagi.";
-            }
-
-        } finally {
-
+        setTimeout(() => {
+            loadWishes();
             wishButton.disabled = false;
-
-        }
-
+            wishStatus.textContent =
+                "Terima kasih! Periksa daftar ucapan di bawah.";
+        }, 3000);
     });
-
 }
 
 loadWishes();
