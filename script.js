@@ -113,7 +113,7 @@ if ("IntersectionObserver" in window) {
 // ======================================
 
 const GOOGLE_SCRIPT_URL =
-    "https://script.google.com/macros/s/AKfycbwve02mnyB9S7zGaT48gvAOiDc0D6XcWY_GAlb5EYXKXuPNNgag1UjH0u6fsymo5MabTQ/exec";
+    "https://script.google.com/macros/s/AKfycbyvjCGgzzyHFHeWi827sjG6oQ66vyE-j8R_Dctefc45ul0o5NZ4aUAIbnTWiLYDRnbRKg/exec";
 
 const wishForm = document.getElementById("wishForm");
 const wishName = document.getElementById("wishName");
