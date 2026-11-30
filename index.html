@@ -43,33 +43,20 @@
     <main id="invitation" class="hidden">
 
         <!-- HERO -->
-        
-<section class="hero">
+        <section class="hero">
+            <p class="section-label">THE WEDDING OF</p>
 
-    <div class="hero-background">
-        <img src="images/cover1.jpeg" class="hero-slide active">
-        <img src="images/cover2.jpeg" class="hero-slide">
-    </div>
+            <h1>Raka <span>&</span> Putri</h1>
 
-    <div class="hero-overlay"></div>
+            <p class="hero-date">20 . 12 . 2026</p>
 
-    <div class="hero-content">
-        <p class="section-label">THE WEDDING OF</p>
+            <div class="hero-decoration">✦</div>
 
-        <h1>Raka <span>&</span> Putri</h1>
-
-        <p class="hero-date">20 . 12 . 2026</p>
-
-        <div class="hero-decoration">✦</div>
-
-        <p class="hero-description">
-            Dengan penuh rasa syukur, kami mengundang
-            Anda untuk hadir dalam hari bahagia kami.
-        </p>
-    </div>
-
-</section>
-
+            <p class="hero-description">
+                Dengan penuh rasa syukur, kami mengundang
+                Anda untuk hadir dalam hari bahagia kami.
+            </p>
+        </section>
 
 
         <!-- PEMBUKAAN -->
@@ -198,6 +185,52 @@
             </div>
 
         </section>
+
+<!-- UCAPAN DAN DOA TAMU -->
+<section class="wishes-section">
+
+    <p class="section-label">WISHES & PRAYERS</p>
+    <h2>Ucapan & Doa Restu</h2>
+
+    <p class="wishes-description">
+        Berikan ucapan dan doa terbaik untuk perjalanan
+        baru kami.
+    </p>
+
+    <form id="wishForm" class="wish-form">
+
+        <input
+            type="text"
+            id="wishName"
+            placeholder="Nama Anda"
+            maxlength="60"
+            required
+        >
+
+        <textarea
+            id="wishMessage"
+            placeholder="Tuliskan ucapan dan doa..."
+            maxlength="500"
+            required
+        ></textarea>
+
+        <button type="submit" id="wishButton">
+            Kirim Ucapan
+        </button>
+
+        <p id="wishStatus"></p>
+
+    </form>
+
+    <div class="wishes-list">
+        <h3>Ucapan dari Para Tamu</h3>
+
+        <div id="wishContainer">
+            <p class="empty-wishes">Memuat ucapan...</p>
+        </div>
+    </div>
+
+</section>
 
 
         <!-- PENUTUP -->
