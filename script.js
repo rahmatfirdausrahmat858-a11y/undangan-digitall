@@ -1,9 +1,10 @@
 
+// ======================================
 // NAMA TAMU DARI LINK
+// ======================================
 
 const params = new URLSearchParams(window.location.search);
 const guest = params.get("to");
-
 const guestName = document.getElementById("guestName");
 
 if (guest && guestName) {
@@ -11,50 +12,41 @@ if (guest && guestName) {
 }
 
 
+// ======================================
 // COVER SLIDESHOW
+// ======================================
 
 const coverSlides = document.querySelectorAll(".cover-slide");
-
 let currentCover = 0;
 
 function startCoverSlideshow() {
-
     if (coverSlides.length <= 1) return;
 
     setInterval(() => {
-
         coverSlides[currentCover].classList.remove("active");
-
         currentCover = (currentCover + 1) % coverSlides.length;
-
         coverSlides[currentCover].classList.add("active");
-
     }, 4000);
-
 }
 
 startCoverSlideshow();
 
 
+// ======================================
 // BUKA UNDANGAN
-
+// ======================================
 
 function openInvitation() {
-
     const cover = document.getElementById("cover");
     const invitation = document.getElementById("invitation");
 
-    // Cegah tombol diklik berulang
+    if (!cover || !invitation) return;
     if (cover.classList.contains("cover-exit")) return;
 
-    // Animasi cover keluar
     cover.classList.add("cover-exit");
 
-    // Tampilkan undangan setelah transisi
     setTimeout(() => {
-
         cover.style.display = "none";
-
         invitation.classList.remove("hidden");
         invitation.classList.add("show");
 
@@ -62,60 +54,66 @@ function openInvitation() {
             top: 0,
             behavior: "instant"
         });
-
     }, 1200);
-
 }
 
 
-// SLIDESHOW COVER HALAMAN UTAMA
+// ======================================
+// SLIDESHOW HALAMAN UTAMA
+// ======================================
 
 const heroSlides = document.querySelectorAll(".hero-slide");
-
 let currentHero = 0;
 
 if (heroSlides.length > 1) {
     setInterval(() => {
         heroSlides[currentHero].classList.remove("active");
-
         currentHero = (currentHero + 1) % heroSlides.length;
-
         heroSlides[currentHero].classList.add("active");
     }, 4000);
 }
 
+
+// ======================================
 // ANIMASI SAAT SCROLL
+// ======================================
 
 const revealElements = document.querySelectorAll(
-    ".opening, .person-card, .gallery-item, .event-card, .closing"
+    ".opening, .person-card, .gallery-item, .event-card, .closing, .wishes-section"
 );
 
 revealElements.forEach(element => {
     element.classList.add("reveal");
 });
 
-const revealObserver = new IntersectionObserver((entries) => {
-
-    entries.forEach(entry => {
-
-        if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            revealObserver.unobserve(entry.target);
-        }
-
+if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.15
     });
 
-}, {
-    threshold: 0.15
-});
+    revealElements.forEach(element => {
+        revealObserver.observe(element);
+    });
+} else {
+    revealElements.forEach(element => {
+        element.classList.add("visible");
+    });
+}
 
-revealElements.forEach(element => {
-    revealObserver.observe(element);
-});
 
-/* UCAPAN DAN DOA RESTU */
+// ======================================
+// UCAPAN DAN DOA RESTU
+// ======================================
 
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwve02mnyB9S7zGaT48gvAOiDc0D6XcWY_GAlb5EYXKXuPNNgag1UjH0u6fsymo5MabTQ/exec";
+const GOOGLE_SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycbwve02mnyB9S7zGaT48gvAOiDc0D6XcWY_GAlb5EYXKXuPNNgag1UjH0u6fsymo5MabTQ/exec";
 
 const wishForm = document.getElementById("wishForm");
 const wishName = document.getElementById("wishName");
@@ -124,15 +122,22 @@ const wishContainer = document.getElementById("wishContainer");
 const wishStatus = document.getElementById("wishStatus");
 const wishButton = document.getElementById("wishButton");
 
+
+// Ambil daftar ucapan
 function loadWishes() {
+
+    if (!wishContainer) return;
 
     window.handleWishes = function(data) {
 
         wishContainer.replaceChildren();
 
         if (!data || data.length === 0) {
-            wishContainer.innerHTML =
-                '<p class="empty-wishes">Belum ada ucapan. Jadilah yang pertama!</p>';
+            const empty = document.createElement("p");
+            empty.className = "empty-wishes";
+            empty.textContent =
+                "Belum ada ucapan. Jadilah yang pertama!";
+            wishContainer.appendChild(empty);
             return;
         }
 
@@ -176,53 +181,67 @@ function loadWishes() {
 }
 
 
-wishForm.addEventListener("submit", async function(e) {
+// Kirim ucapan
+if (wishForm && wishName && wishMessage && wishButton) {
 
-    e.preventDefault();
+    wishForm.addEventListener("submit", async function(e) {
 
-    const name = wishName.value.trim();
-    const message = wishMessage.value.trim();
+        e.preventDefault();
 
-    if (!name || !message) return;
+        const name = wishName.value.trim();
+        const message = wishMessage.value.trim();
 
-    if (name.length > 60 || message.length > 500) {
-        wishStatus.textContent = "Ucapan terlalu panjang.";
-        return;
-    }
+        if (!name || !message) return;
 
-    wishButton.disabled = true;
-    wishStatus.textContent = "Mengirim ucapan...";
+        if (name.length > 60 || message.length > 500) {
+            if (wishStatus) {
+                wishStatus.textContent = "Ucapan terlalu panjang.";
+            }
+            return;
+        }
 
-    try {
+        wishButton.disabled = true;
 
-        const formData = new URLSearchParams();
-        formData.append("name", name);
-        formData.append("message", message);
+        if (wishStatus) {
+            wishStatus.textContent = "Mengirim ucapan...";
+        }
 
-        await fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            body: formData
-        });
+        try {
 
-        wishStatus.textContent =
-            "Ucapan sedang diproses. Terima kasih!";
+            const formData = new URLSearchParams();
+            formData.append("name", name);
+            formData.append("message", message);
 
-        wishForm.reset();
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: formData
+            });
 
-        setTimeout(loadWishes, 2500);
+            if (wishStatus) {
+                wishStatus.textContent =
+                    "Ucapan sedang diproses. Terima kasih!";
+            }
 
-    } catch (error) {
+            wishForm.reset();
 
-        wishStatus.textContent =
-            "Gagal mengirim. Silakan coba lagi.";
+            setTimeout(loadWishes, 2500);
 
-    } finally {
+        } catch (error) {
 
-        wishButton.disabled = false;
+            if (wishStatus) {
+                wishStatus.textContent =
+                    "Gagal mengirim. Silakan coba lagi.";
+            }
 
-    }
+        } finally {
 
-});
+            wishButton.disabled = false;
+
+        }
+
+    });
+
+}
 
 loadWishes();
